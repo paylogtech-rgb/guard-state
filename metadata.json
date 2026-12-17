@@ -1,0 +1,6 @@
+{
+  "name": "StateGuard Tracker Lab",
+  "description": "Diagnose silent localStorage race conditions, benchmark 5,000-item rendering against a 50ms budget, and verify collision-free state synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task &amp; Bug Tracker (Starter Prototype)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, button {
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+    }
+    input[type="text"] { flex: 1; min-width: 220px; }
+    button { cursor: pointer; font-weight: 500; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+    .status-open { color: var(--danger); font-weight: 600; }
+    .status-done { color: var(--success); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Task &amp; Bug Tracker (Buggy Starter)</h1>
+        <div class="meta" id="stats">0 items</div>
+      </div>
+      <div class="row">
+        <button id="burstBtn" type="button">Burst Create 10</button>
+        <button id="seedBtn" type="button">Seed 5,000 Items</button>
+        <button id="clearBtn" class="danger" type="button">Clear All</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <form id="addForm" class="row">
+        <input id="titleInput" type="text" placeholder="Describe task or bug..." required />
+        <select id="typeSelect">
+          <option value="task">Task</option>
+          <option value="bug">Bug</option>
+        </select>
+        <select id="prioritySelect">
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+        <button class="primary" type="submit">Add Entry</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="row" style="margin-bottom: 12px;">
+        <input id="searchInput" type="text" placeholder="Filter by title or ID..." />
+        <select id="filterType">
+          <option value="all">All Types</option>
+          <option value="task">Tasks</option>
+          <option value="bug">Bugs</option>
+        </select>
+        <select id="filterStatus">
+          <option value="all">All Statuses</option>
+          <option value="open">Open</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tracker_items_v0';
+
+    // FLAW 1: Loaded once at startup. No version check, no storage event sync.
+    let items = loadItems();
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    // FLAW 2: Unversioned blind overwrite. Concurrent tabs silently clobber each other.
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    // FLAW 3: Date.now() collides when multiple entries are created within the same millisecond.
+    function createItem(title, type, priority) {
+      return {
+        id: Date.now(),
+        title: title.trim(),
+        type,
+        priority,
+        status: 'open',
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function addEntry(title, type, priority) {
+      if (!title.trim()) return;
+      items.unshift(createItem(title, type, priority));
+      saveItems();
+      render();
+    }
+
+    function toggleStatus(id) {
+      // Because of duplicate Date.now() IDs, find() only hits the first matching record.
+      const target = items.find((item) => item.id === id);
+      if (!target) return;
+      target.status = target.status === 'open' ? 'done' : 'open';
+      saveItems();
+      render();
+    }
+
+    function deleteEntry(id) {
+      // Because of duplicate Date.now() IDs, filter() silently deletes all colliding records.
+      items = items.filter((item) => item.id !== id);
+      saveItems();
+      render();
+    }
+
+    function seedItems(count) {
+      const types = ['task', 'bug'];
+      const priorities = ['low', 'medium', 'high'];
+      const base = Date.now();
+      const seeded = [];
+      for (let i = 0; i < count; i++) {
+        seeded.push({
+          id: base + i,
+          title: (i % 3 === 0 ? 'Bug: ' : 'Task: ') + 'Regression check #' + (i + 1),
+          type: types[i % 2],
+          priority: priorities[i % 3],
+          status: i % 4 === 0 ? 'done' : 'open',
+          createdAt: new Date(base - i * 1000).toISOString()
+        });
+      }
+      items = seeded;
+      saveItems();
+      render();
+    }
+
+    function getFilteredItems() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const type = document.getElementById('filterType').value;
+      const status = document.getElementById('filterStatus').value;
+      return items.filter((item) => {
+        if (type !== 'all' && item.type !== type) return false;
+        if (status !== 'all' && item.status !== status) return false;
+        if (q && !item.title.toLowerCase().includes(q) && !String(item.id).includes(q)) return false;
+        return true;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // FLAW 4: Full innerHTML rebuild on every interaction (fails 50ms budget at 5,000 items).
+    function render() {
+      const t0 = performance.now();
+      const filtered = getFilteredItems();
+      const tbody = document.getElementById('listBody');
+
+      let html = '';
+      for (let i = 0; i < filtered.length; i++) {
+        const item = filtered[i];
+        html += '<tr>'
+          + '<td class="mono">' + item.id + '</td>'
+          + '<td>' + escapeHtml(item.title) + '</td>'
+          + '<td>' + item.type + '</td>'
+          + '<td>' + item.priority + '</td>'
+          + '<td class="' + (item.status === 'done' ? 'status-done' : 'status-open') + '">' + item.status + '</td>'
+          + '<td>'
+          + '<button type="button" onclick="toggleStatus(' + item.id + ')">Toggle</button> '
+          + '<button type="button" onclick="deleteEntry(' + item.id + ')">Delete</button>'
+          + '</td>'
+          + '</tr>';
+      }
+      tbody.innerHTML = html;
+
+      const elapsed = (performance.now() - t0).toFixed(2);
+      const uniqueIds = new Set(items.map((x) => x.id)).size;
+      const collisions = items.length - uniqueIds;
+      document.getElementById('stats').textContent =
+        filtered.length + ' shown / ' + items.length + ' total'
+        + ' · ID collisions: ' + collisions
+        + ' · Render: ' + elapsed + ' ms';
+    }
+
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('titleInput');
+      addEntry(
+        input.value,
+        document.getElementById('typeSelect').value,
+        document.getElementById('prioritySelect').value
+      );
+      input.value = '';
+    });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('filterType').addEventListener('change', render);
+    document.getElementById('filterStatus').addEventListener('change', render);
+
+    document.getElementById('burstBtn').addEventListener('click', () => {
+      for (let i = 1; i <= 10; i++) {
+        items.unshift(createItem('Rapid burst entry #' + i, i % 2 === 0 ? 'bug' : 'task', 'high'));
+      }
+      saveItems();
+      render();
+    });
+
+    document.getElementById('seedBtn').addEventListener('click', () => seedItems(5000));
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      items = [];
+      saveItems();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
