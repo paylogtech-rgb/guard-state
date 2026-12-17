@@ -1,20 +1,37 @@
+/**
+ * ============================================================================
+ * FILE: src/App.tsx
+ * ============================================================================
+ * WHAT: Root application shell for StateGuard Lab.
+ * WHERE: Top-level React entry component mounted in src/main.tsx.
+ * WHY: Provides a focused workspace with two core engineering views—the live
+ *      Tracker & Race Lab and the 5,000-Item Benchmark & Stress Test runner—
+ *      plus one-click export of the standalone verified HTML tracker.
+ * ============================================================================
+ */
+
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { BenchmarkLab } from './components/BenchmarkLab';
 import { TrackerLab } from './components/TrackerLab';
-import { WalkthroughGuide } from './components/WalkthroughGuide';
 
-type ActiveView = 'tracker' | 'benchmark' | 'guide';
+/**
+ * ActiveView restricts navigation to the two core engineering modules:
+ * - 'tracker': Interactive task/bug tracker + concurrent multi-tab race simulator
+ * - 'benchmark': Real 5,000-row DOM benchmark (50ms budget) + automated stress tests
+ */
+type ActiveView = 'tracker' | 'benchmark';
 
 export default function App() {
+  // Tracks which engineering view is currently active in the workspace
   const [activeView, setActiveView] = useState<ActiveView>('tracker');
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      {/* Top Bar: strict 3-zone contract */}
+      {/* Top navigation bar: brand wordmark, view switchers, and verified HTML export */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
         <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-element brand wordmark */}
+          {/* Brand wordmark: clicking resets to the primary Tracker & Race Lab view */}
           <a
             href="#top"
             onClick={(e) => {
@@ -26,7 +43,7 @@ export default function App() {
             StateGuard Lab
           </a>
 
-          {/* Zone 2: Clean single-line text navigation links */}
+          {/* Primary workspace navigation tabs */}
           <nav className="flex items-center gap-6 text-sm font-medium">
             <button
               type="button"
@@ -50,20 +67,9 @@ export default function App() {
             >
               5k Benchmark &amp; Tests
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('guide')}
-              className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
-                activeView === 'guide'
-                  ? 'text-slate-900 border-slate-900'
-                  : 'text-slate-500 border-transparent hover:text-slate-900'
-              }`}
-            >
-              Teaching Walkthrough
-            </button>
           </nav>
 
-          {/* Zone 3: Single primary action */}
+          {/* Direct download of the standalone verified single-file HTML tracker */}
           <div className="shrink-0">
             <a
               href="/tracker-verified.html"
@@ -77,7 +83,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Main workspace viewport */}
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1 max-w-3xl">
@@ -90,9 +96,9 @@ export default function App() {
           </div>
         </div>
 
+        {/* Render only the active module so state stays clean and focused */}
         {activeView === 'tracker' && <TrackerLab />}
         {activeView === 'benchmark' && <BenchmarkLab />}
-        {activeView === 'guide' && <WalkthroughGuide />}
       </main>
     </div>
   );

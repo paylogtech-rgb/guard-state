@@ -1,11 +1,23 @@
+/**
+ * ============================================================================
+ * FILE: scripts/stress-test.mjs
+ * ============================================================================
+ * WHAT: Standalone Node.js automated edge-case stress test and 5,000-item
+ *       performance benchmark script (run via `node scripts/stress-test.mjs`).
+ * WHERE: Executed in Terminal during benchmark verification and CI checks.
+ * WHY: Verifies both the root-cause failure of the starter prototype and the
+ *      correctness + sub-50ms latency guarantees of the verified HLC + WAL
+ *      implementation across 5 deterministic edge cases.
+ * ============================================================================
+ */
+
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 
 /**
- * Automated Edge-Case Stress Test & 5,000-Item Benchmark Suite
- * Run: node scripts/stress-test.mjs
+ * Creates an in-memory mock implementing the synchronous browser localStorage API
+ * so multi-tab races can be reproduced deterministically from Terminal.
  */
-
 function createMockStorage() {
   const store = new Map();
   return {
@@ -25,16 +37,17 @@ function createMockStorage() {
 }
 
 // ============================================================================
-// 1. Starter Prototype (Buggy Baseline)
+// 1. Starter Prototype Model (Reproduces Buggy Baseline)
 // ============================================================================
 function createBuggyTab(storage) {
   const KEY = 'tracker_items_v0';
+  // Stale startup snapshot: never reconciles subsequent writes from peer tabs
   let items = JSON.parse(storage.getItem(KEY) || '[]');
   return {
     createBurst(count) {
       for (let i = 0; i < count; i++) {
         items.unshift({
-          id: Date.now(), // Deliberate flaw: same-ms collision
+          id: Date.now(), // Deliberate flaw: collides inside the same millisecond
           title: `Buggy #${i}`,
           type: i % 2 === 0 ? 'task' : 'bug',
           priority: 'high',
@@ -46,7 +59,8 @@ function createBuggyTab(storage) {
     toggleById(id) {
       const found = items.find((x) => x.id === id);
       if (found) found.status = found.status === 'open' ? 'done' : 'open';
-      storage.setItem(KEY, JSON.stringify(items)); // Deliberate flaw: blind overwrite
+      // Deliberate flaw: blindly overwrites the entire key
+      storage.setItem(KEY, JSON.stringify(items));
     },
     getItems() {
       return JSON.parse(storage.getItem(KEY) || '[]');
@@ -55,7 +69,7 @@ function createBuggyTab(storage) {
 }
 
 // ============================================================================
-// 2. Verified Engine (Monotonic IDs + HLC Causal WAL Merge)
+// 2. Verified Engine Model (Monotonic IDs + HLC Causal WAL Merge)
 // ============================================================================
 function createVerifiedTab(storage, tabId) {
   const STATE_KEY = 'tracker_state_v1';
@@ -66,6 +80,7 @@ function createVerifiedTab(storage, tabId) {
   const map = new Map();
   let order = [];
 
+  // Hybrid Logical Clock ensures monotonic causal ordering within 1ms bursts
   function nextClock() {
     const now = Date.now();
     if (now > clockTs) {
@@ -77,18 +92,31 @@ function createVerifiedTab(storage, tabId) {
     return { ts: clockTs, c: clockC, tab: tabId };
   }
 
+  // Advances local HLC whenever a peer tab's clock is ahead of ours
+  function observeClock(remoteClock) {
+    if (!remoteClock) return;
+    if (remoteClock.ts > clockTs) {
+      clockTs = remoteClock.ts;
+      clockC = remoteClock.c || 0;
+    } else if (remoteClock.ts === clockTs && (remoteClock.c || 0) > clockC) {
+      clockC = remoteClock.c;
+    }
+  }
+
   function compareClock(a, b) {
     if (a.ts !== b.ts) return a.ts - b.ts;
     if (a.c !== b.c) return a.c - b.c;
     return String(a.tab).localeCompare(String(b.tab));
   }
 
+  // Collision-free ID combining base-36 timestamp, sequence counter, tab ID, and entropy
   function genId() {
     seq += 1;
     return `${Date.now().toString(36)}-${seq.toString(36)}-${tabId}-${Math.random().toString(36).slice(2, 7)}`;
   }
 
   function mergeRecord(rec) {
+    observeClock(rec.clock);
     const cur = map.get(rec.id);
     if (!cur || compareClock(rec.clock, cur.clock) > 0) {
       map.set(rec.id, rec);
@@ -96,6 +124,7 @@ function createVerifiedTab(storage, tabId) {
     }
   }
 
+  // Replays base snapshot + WAL entries before every write or read
   function reconcile() {
     let snap = null;
     try {
@@ -195,7 +224,7 @@ function createVerifiedTab(storage, tabId) {
 // ============================================================================
 console.log('\n=== StateGuard Tracker Stress Test & Benchmark Suite ===\n');
 
-// Test 1: Reproduce Starter Flaw (Date.now() collision + blind multi-tab overwrite)
+// Test 1: Proves the starter prototype collides IDs and silently drops Tab A's edit
 {
   const storage = createMockStorage();
   const starterA = createBuggyTab(storage);
@@ -204,7 +233,6 @@ console.log('\n=== StateGuard Tracker Stress Test & Benchmark Suite ===\n');
   const uniqueIds = new Set(stored.map((x) => x.id)).size;
   assert.ok(uniqueIds < 50, 'Expected Date.now() collisions in buggy starter');
 
-  // Reset with distinct IDs to isolate multi-tab silent overwrite
   storage.setItem(
     'tracker_items_v0',
     JSON.stringify([
@@ -214,14 +242,14 @@ console.log('\n=== StateGuard Tracker Stress Test & Benchmark Suite ===\n');
   );
   const tabA = createBuggyTab(storage);
   const tabB = createBuggyTab(storage);
-  tabA.toggleById(101); // Tab A marks 101 done
-  tabB.toggleById(102); // Tab B (stale memory) marks 102 done and overwrites 101 back to open!
+  tabA.toggleById(101);
+  tabB.toggleById(102); // Blindly overwrites Tab A's toggle back to 'open'
   const final = JSON.parse(storage.getItem('tracker_items_v0'));
   assert.equal(final[0].status, 'open', 'Starter silently dropped Tab A update');
   console.log('[PASS] Test 1: Buggy starter failure reproduced (ID collisions + silent cross-tab overwrite)');
 }
 
-// Test 2: Zero ID collisions across 1,000 synchronous tight-loop creates
+// Test 2: Proves 1,000 synchronous tight-loop creates produce 1,000 unique IDs
 {
   const storage = createMockStorage();
   const tab = createVerifiedTab(storage, 'tabA');
@@ -231,7 +259,7 @@ console.log('\n=== StateGuard Tracker Stress Test & Benchmark Suite ===\n');
   console.log('[PASS] Test 2: 1,000 synchronous tight-loop creates produced 1,000 unique IDs');
 }
 
-// Test 3: Concurrent 2-tab writes preserve BOTH updates without errors or silent drops
+// Test 3: Proves concurrent 2-tab writes preserve BOTH updates with zero loss
 {
   const storage = createMockStorage();
   const tabA = createVerifiedTab(storage, 'tabA');
@@ -242,7 +270,6 @@ console.log('\n=== StateGuard Tracker Stress Test & Benchmark Suite ===\n');
   const tabB = createVerifiedTab(storage, 'tabB');
   tabB.reconcile();
 
-  // Both tabs mutate disjoint items concurrently without waiting for storage event
   tabA.toggle(id1);
   tabB.toggle(id2);
 
@@ -255,18 +282,18 @@ console.log('\n=== StateGuard Tracker Stress Test & Benchmark Suite ===\n');
   console.log('[PASS] Test 3: Concurrent multi-tab toggles merged cleanly with zero lost updates');
 }
 
-// Test 4: Rapid 50-toggle burst convergence
+// Test 4: Proves 51 rapid same-millisecond toggles converge deterministically
 {
   const storage = createMockStorage();
   const tab = createVerifiedTab(storage, 'tabA');
   const id = tab.create('Burst toggle target');
   for (let i = 0; i < 51; i++) tab.toggle(id);
   const item = tab.getAllActive().find((x) => x.id === id);
-  assert.equal(item.status, 'done'); // 51 odd toggles => done
+  assert.equal(item.status, 'done');
   console.log('[PASS] Test 4: 51 rapid same-millisecond toggles converged deterministically');
 }
 
-// Test 5: Corrupted JSON resilience
+// Test 5: Proves corrupted JSON in localStorage never crashes initialization
 {
   const storage = createMockStorage();
   storage.setItem('tracker_state_v1', '{corrupted-json');
@@ -279,7 +306,7 @@ console.log('\n=== StateGuard Tracker Stress Test & Benchmark Suite ===\n');
 }
 
 // ============================================================================
-// 4. 5,000-Item Benchmark: Candidate A vs Candidate B (< 50ms budget)
+// 4. 5,000-Item Benchmark: Candidate A vs Candidate B (<= 50ms budget)
 // ============================================================================
 {
   const storage = createMockStorage();
@@ -296,7 +323,7 @@ console.log('\n=== StateGuard Tracker Stress Test & Benchmark Suite ===\n');
     });
   }
 
-  // Candidate A: Full 5,000-item HTML string generation + full JSON snapshot stringify
+  // Candidate A: Full 5,000-item HTML build + full JSON snapshot stringify
   const tA0 = performance.now();
   const filteredA = dataset.filter((x) => x.type === 'bug' && x.title.toLowerCase().includes('9'));
   let htmlA = '';

@@ -1,5 +1,21 @@
+/**
+ * ============================================================================
+ * FILE: src/components/TrackerLab.tsx
+ * ============================================================================
+ * WHAT: Interactive Task & Bug Tracker sandbox + Dual-Tab Concurrent Race
+ *       Simulator.
+ * WHERE: Primary view inside src/App.tsx.
+ * WHY: Lets you switch live between the buggy starter logic and the verified
+ *      HLC + WAL engine so you can demonstrate:
+ *      1. Date.now() ID collisions via "Burst Create 10"
+ *      2. Silent cross-tab localStorage overwrites via "Simulate 2-Tab Race"
+ *      3. Sub-50ms filtering on 5,000 seeded records
+ *      4. Opening or downloading the standalone starter & verified HTML files.
+ * ============================================================================
+ */
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, Plus, RefreshCw, RotateCcw, Search, Zap } from 'lucide-react';
+import { Download, ExternalLink, Plus, RefreshCw, RotateCcw, Search, Zap } from 'lucide-react';
 import {
   compareHybridClock,
   createHybridClock,
@@ -8,6 +24,7 @@ import {
 } from '../engine/trackerEngine';
 import type { EngineMode, ItemPriority, ItemStatus, ItemType, TrackerItem } from '../types/tracker';
 
+// Distinct localStorage keys for inspecting starter vs verified payloads in DevTools
 const STARTER_STORAGE_KEY = 'sg_lab_starter_v0';
 const VERIFIED_STATE_KEY = 'sg_lab_verified_state_v1';
 const VERIFIED_WAL_KEY = 'sg_lab_verified_wal_v1';
@@ -22,6 +39,7 @@ interface RaceLog {
 }
 
 export const TrackerLab: React.FC = () => {
+  // Engine selector: 'starter' exposes bugs; 'verified' applies HLC + monotonic IDs
   const [mode, setMode] = useState<EngineMode>('starter');
   const [items, setItems] = useState<TrackerItem[]>(() => seedDataset(6, true, 'init'));
   const [title, setTitle] = useState('');
@@ -35,9 +53,11 @@ export const TrackerLab: React.FC = () => {
   const [raceLog, setRaceLog] = useState<RaceLog | null>(null);
   const [displayLimit, setDisplayLimit] = useState<number>(60);
 
+  // Refs preserve Hybrid Logical Clock state across renders without causing re-renders
   const clockTsRef = useRef<number>(Date.now());
   const clockCRef = useRef<number>(0);
 
+  /** Issues a monotonically increasing Hybrid Logical Clock for a mutation. */
   const nextClock = (tabId: string) => {
     const res = createHybridClock(clockTsRef.current, clockCRef.current, tabId);
     clockTsRef.current = res.nextTs;
@@ -45,7 +65,10 @@ export const TrackerLab: React.FC = () => {
     return res.clock;
   };
 
-  // Persist current items to simulated storage key for inspection
+  /**
+   * Mirrors the active state slice into real browser localStorage so you can
+   * inspect the raw schema differences (flat array vs versioned envelope) in DevTools.
+   */
   useEffect(() => {
     if (mode === 'starter') {
       localStorage.setItem(STARTER_STORAGE_KEY, JSON.stringify(items.slice(0, 50)));
@@ -64,6 +87,10 @@ export const TrackerLab: React.FC = () => {
     }
   }, [items, mode, revision]);
 
+  /**
+   * Filters up to 5,000 items using pre-computed `_search` strings and records
+   * exact elapsed milliseconds via `performance.now()`.
+   */
   const { filtered, filterElapsedMs } = useMemo(() => {
     const t0 = performance.now();
     const q = search.trim().toLowerCase();
@@ -86,6 +113,7 @@ export const TrackerLab: React.FC = () => {
     setLastFilterMs(filterElapsedMs);
   }, [filterElapsedMs]);
 
+  /** Counts duplicate IDs across active items to expose Date.now() collisions. */
   const idCollisions = useMemo(() => {
     const unique = new Set<string>();
     for (let i = 0; i < items.length; i++) {
@@ -95,6 +123,7 @@ export const TrackerLab: React.FC = () => {
     return activeCount - unique.size;
   }, [items]);
 
+  /** Creates a single entry using either raw Date.now() (starter) or safe ID (verified). */
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = title.trim();
@@ -116,6 +145,11 @@ export const TrackerLab: React.FC = () => {
     setTitle('');
   };
 
+  /**
+   * Creates 10 entries in one synchronous loop.
+   * - Starter mode: Date.now() repeats the exact same timestamp -> immediate ID collisions.
+   * - Verified mode: monotonic sequence + random entropy -> 10 unique IDs.
+   */
   const handleBurstCreate = () => {
     const burst: TrackerItem[] = [];
     for (let i = 1; i <= 10; i++) {
@@ -137,9 +171,13 @@ export const TrackerLab: React.FC = () => {
     setRevision((r) => r + 1);
   };
 
+  /**
+   * Toggles status between 'open' and 'done'.
+   * - Starter mode: findIndex() mutates only the FIRST matching collided ID.
+   * - Verified mode: updates exact record and advances its Hybrid Logical Clock.
+   */
   const handleToggle = (id: string) => {
     if (mode === 'starter') {
-      // Starter bug: only toggles the FIRST matching ID when collisions exist
       setItems((prev) => {
         const idx = prev.findIndex((x) => x.id === id);
         if (idx === -1) return prev;
@@ -166,9 +204,14 @@ export const TrackerLab: React.FC = () => {
     }
   };
 
+  /**
+   * Deletes an entry.
+   * - Starter mode: filter() wipes out ALL records sharing a collided Date.now() ID.
+   * - Verified mode: writes a soft-delete tombstone with an advanced HLC so
+   *   concurrent tabs respect the deletion during merge.
+   */
   const handleDelete = (id: string) => {
     if (mode === 'starter') {
-      // Starter bug: filter removes ALL items sharing a collided Date.now() ID
       setItems((prev) => prev.filter((x) => x.id !== id));
     } else {
       setItems((prev) =>
@@ -180,6 +223,7 @@ export const TrackerLab: React.FC = () => {
     }
   };
 
+  /** Seeds 5,000 items to test filtering and render speed under realistic scale. */
   const handleSeed5000 = () => {
     setItems(seedDataset(5000, mode === 'verified', 'seed'));
     setRevision((r) => r + 1);
@@ -195,6 +239,12 @@ export const TrackerLab: React.FC = () => {
     setFilterStatus('all');
   };
 
+  /**
+   * Simulates two browser tabs modifying different entries before syncing:
+   * - Starter mode: Tab B writes its stale in-memory snapshot, silently erasing
+   *   Tab A's update without throwing any console error.
+   * - Verified mode: Both tabs commit causal HLC deltas and merge cleanly.
+   */
   const runConcurrentTabRace = () => {
     const active = items.filter((x) => !x.deleted);
     if (active.length < 2) return;
@@ -202,16 +252,14 @@ export const TrackerLab: React.FC = () => {
     const second = active[1];
 
     if (mode === 'starter') {
-      // Simulate Tab A and Tab B both holding initial snapshot in memory
       const tabAMem = active.map((x) => ({ ...x }));
       const tabBMem = active.map((x) => ({ ...x }));
 
-      // Tab A toggles item[0] -> writes to storage
+      // Tab A toggles row 1 and saves
       const targetA = tabAMem.find((x) => x.id === first.id)!;
       targetA.status = targetA.status === 'open' ? 'done' : 'open';
-      const afterTabA = tabAMem;
 
-      // Tab B (stale memory!) toggles item[1] -> blindly overwrites Tab A's update
+      // Tab B (holding stale array) toggles row 2 and overwrites Tab A's write
       const targetB = tabBMem.find((x) => x.id === second.id)!;
       targetB.status = targetB.status === 'open' ? 'done' : 'open';
       const afterTabB = tabBMem;
@@ -229,9 +277,7 @@ export const TrackerLab: React.FC = () => {
           2
         ),
       });
-      void afterTabA;
     } else {
-      // Verified: Both tabs append causal HLC deltas to WAL and reconcile
       const nextAStatus: ItemStatus = first.status === 'open' ? 'done' : 'open';
       const nextBStatus: ItemStatus = second.status === 'open' ? 'done' : 'open';
       const clockA = nextClock('tabA');
@@ -329,11 +375,19 @@ export const TrackerLab: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <a
             href="/tracker-starter.html"
+            download="tracker-starter.html"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Starter HTML
+          </a>
+          <a
+            href="/tracker-starter.html"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 whitespace-nowrap shrink-0"
           >
-            Open Starter HTML
+            Open Starter Tab
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
           <a
@@ -342,7 +396,7 @@ export const TrackerLab: React.FC = () => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 whitespace-nowrap shrink-0"
           >
-            Open Verified HTML
+            Open Verified Tab
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>

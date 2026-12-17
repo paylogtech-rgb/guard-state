@@ -1,3 +1,24 @@
+<!--
+================================================================================
+FILE: public/tracker-starter.html  (Starting Input — Buggy Prototype)
+================================================================================
+WHAT: Standalone single-file HTML/CSS/JS task & bug tracker with basic add,
+      filter, toggle, delete, 5,000-item seeding, and localStorage persistence.
+WHERE: Opened directly in Google Chrome / Safari Web Inspector or Xcode to
+       reproduce silent state corruption and sluggish 5,000-item rendering.
+WHY: Contains four intentional flaws to diagnose before building the fix:
+  FLAW 1 (Stale Startup Read): Loads localStorage once on boot and ignores
+          'storage' events from other open tabs.
+  FLAW 2 (Unversioned Blind Overwrite): saveItems() overwrites the entire JSON
+          array without revision checks or causal merging, silently dropping
+          concurrent updates from another tab without throwing any error.
+  FLAW 3 (Date.now() ID Collision): Multiple items created in the same
+          millisecond share the exact same numeric ID, causing toggleStatus()
+          to hit the wrong row and deleteEntry() to wipe out multiple rows.
+  FLAW 4 (Full innerHTML Rebuild): render() recreates up to 5,000 <tr> DOM
+          nodes on every keystroke or single toggle, failing the 50ms budget.
+================================================================================
+-->
 <!doctype html>
 <html lang="en">
 <head>
@@ -124,9 +145,10 @@
   </div>
 
   <script>
+    // Single flat localStorage key with no schema version or revision counter.
     const STORAGE_KEY = 'tracker_items_v0';
 
-    // FLAW 1: Loaded once at startup. No version check, no storage event sync.
+    // FLAW 1: Loaded once at startup. Changes written by other tabs never reach this array.
     let items = loadItems();
 
     function loadItems() {
@@ -138,12 +160,15 @@
       }
     }
 
-    // FLAW 2: Unversioned blind overwrite. Concurrent tabs silently clobber each other.
+    // FLAW 2: Unversioned blind overwrite.
+    // If Tab A writes an update and Tab B (holding stale memory) writes next,
+    // Tab B silently clobbers Tab A's changes with zero console errors.
     function saveItems() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     }
 
-    // FLAW 3: Date.now() collides when multiple entries are created within the same millisecond.
+    // FLAW 3: Date.now() returns millisecond precision.
+    // Synchronous bursts or rapid clicks inside 1ms receive identical IDs.
     function createItem(title, type, priority) {
       return {
         id: Date.now(),
@@ -162,8 +187,9 @@
       render();
     }
 
+    // Because of duplicate Date.now() IDs, items.find() always stops on the
+    // FIRST collided entry even when the user clicked Toggle on a later row.
     function toggleStatus(id) {
-      // Because of duplicate Date.now() IDs, find() only hits the first matching record.
       const target = items.find((item) => item.id === id);
       if (!target) return;
       target.status = target.status === 'open' ? 'done' : 'open';
@@ -171,13 +197,15 @@
       render();
     }
 
+    // Because of duplicate Date.now() IDs, items.filter() silently deletes
+    // EVERY entry sharing the collided timestamp instead of just one row.
     function deleteEntry(id) {
-      // Because of duplicate Date.now() IDs, filter() silently deletes all colliding records.
       items = items.filter((item) => item.id !== id);
       saveItems();
       render();
     }
 
+    // Generates 5,000 items to expose the rendering bottleneck in render().
     function seedItems(count) {
       const types = ['task', 'bug'];
       const priorities = ['low', 'medium', 'high'];
@@ -198,6 +226,7 @@
       render();
     }
 
+    // Scans the entire array and calls .toLowerCase() on every item per keystroke.
     function getFilteredItems() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const type = document.getElementById('filterType').value;
@@ -218,7 +247,9 @@
         .replace(/"/g, '&quot;');
     }
 
-    // FLAW 4: Full innerHTML rebuild on every interaction (fails 50ms budget at 5,000 items).
+    // FLAW 4: Full innerHTML rebuild on every interaction.
+    // Destroys and recreates up to 5,000 DOM rows on a single toggle or keystroke,
+    // causing layout reflows that exceed the 50ms latency budget.
     function render() {
       const t0 = performance.now();
       const filtered = getFilteredItems();
@@ -265,6 +296,7 @@
     document.getElementById('filterType').addEventListener('change', render);
     document.getElementById('filterStatus').addEventListener('change', render);
 
+    // Rapidly creates 10 entries in one tick to demonstrate Date.now() collisions.
     document.getElementById('burstBtn').addEventListener('click', () => {
       for (let i = 1; i <= 10; i++) {
         items.unshift(createItem('Rapid burst entry #' + i, i % 2 === 0 ? 'bug' : 'task', 'high'));

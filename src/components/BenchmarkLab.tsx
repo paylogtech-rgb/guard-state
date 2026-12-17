@@ -1,3 +1,17 @@
+/**
+ * ============================================================================
+ * FILE: src/components/BenchmarkLab.tsx
+ * ============================================================================
+ * WHAT: Interactive UI for timing Candidate A vs Candidate B on 5,000 real DOM
+ *       rows against the 50.00ms budget and running the 5 automated stress tests.
+ * WHERE: Rendered when the user selects "5k Benchmark & Tests" in src/App.tsx.
+ * WHY: Instead of guessing performance or claiming correctness, this panel
+ *      mounts real DOM elements in an off-screen host container, measures actual
+ *      browser parse + layout + localStorage latency, and verifies state
+ *      invariants with deterministic assertions.
+ * ============================================================================
+ */
+
 import React, { useRef, useState } from 'react';
 import { CheckCircle2, Play, ShieldCheck, Timer, XCircle } from 'lucide-react';
 import { runBrowserStressSuite, runRealDomBenchmark } from '../engine/trackerEngine';
@@ -7,8 +21,14 @@ export const BenchmarkLab: React.FC = () => {
   const [benchmarks, setBenchmarks] = useState<BenchmarkResult[] | null>(null);
   const [stressResults, setStressResults] = useState<StressTestResult[] | null>(null);
   const [isRunningBench, setIsRunningBench] = useState(false);
+
+  // Off-screen attached DOM element so innerHTML and layout costs are genuinely measured.
   const sandboxRef = useRef<HTMLDivElement | null>(null);
 
+  /**
+   * Schedules the benchmark inside requestAnimationFrame so the button
+   * "Measuring..." state paints first before synchronous 5,000-row DOM work runs.
+   */
   const handleRunBenchmark = () => {
     if (!sandboxRef.current) return;
     setIsRunningBench(true);
@@ -19,6 +39,7 @@ export const BenchmarkLab: React.FC = () => {
     });
   };
 
+  /** Executes the 5 deterministic edge-case assertions and captures timings. */
   const handleRunStress = () => {
     const res = runBrowserStressSuite();
     setStressResults(res);
@@ -26,7 +47,7 @@ export const BenchmarkLab: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Hidden off-screen real DOM host for measuring genuine innerHTML vs keyed patching */}
+      {/* Off-screen measurement host: attached to document so browser computes real layout */}
       <div
         ref={sandboxRef}
         aria-hidden="true"
@@ -118,7 +139,7 @@ export const BenchmarkLab: React.FC = () => {
               </table>
             </div>
 
-            {/* Latency Visual Comparison */}
+            {/* Proportional horizontal bar comparison against 50ms budget */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {benchmarks.map((b) => {
                 const maxRef = Math.max(
@@ -168,7 +189,7 @@ export const BenchmarkLab: React.FC = () => {
         )}
       </section>
 
-      {/* Section 2: Automated Edge-Case Stress Tests */}
+      {/* Section 2: Automated Edge-Case Stress Suite */}
       <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
