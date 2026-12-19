@@ -1,0 +1,343 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] /Count 6 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 5685 >>
+stream
+BT /F2 16 Tf 0.060 0.090 0.160 rg 50.0 738.0 Td (StateGuard Tracker Lab -- Complete File Structure,) Tj ET
+BT /F2 16 Tf 0.060 0.090 0.160 rg 50.0 717.0 Td (Code Explanations & Demo Guide) Tj ET
+BT /F1 9.5 Tf 0.390 0.450 0.550 rg 50.0 694.0 Td (Prepared for live screen recording and teaching | Source code untouched) Tj ET
+0.88 0.91 0.94 RG 0.8 w 50 682 m 562 682 l S
+BT /F2 13 Tf 0.060 0.090 0.160 rg 50.0 658.0 Td (1. Current Project File Structure) Tj ET
+0.85 0.88 0.92 RG 0.6 w 50 652 m 562 652 l S
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 638.0 Td (Below is the complete current directory tree of the workspace. The walkthrough UI was) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 624.5 Td (removed so the web application strictly contains the live tracker lab, dual-tab race) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 611.0 Td (simulator, 5,000-item benchmark, and stress suite.) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 591.5 Td (/ \(Project Root\)) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 580.5 Td (|-- .env.example                 # Template environment variables) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 569.5 Td (|-- .gitignore                   # Standard Node/Vite ignore rules) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 558.5 Td (|-- bun.lock                     # Dependency lockfile) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 547.5 Td (|-- favicon.ico                  # Root favicon) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 536.5 Td (|-- index.html                   # HTML shell + Google Fonts \(Plus Jakarta Sans, DM Sans,) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 525.5 Td (JetBrains Mono\)) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 514.5 Td (|-- metadata.json                # App name and description metadata) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 503.5 Td (|-- package.json                 # Dependencies and scripts \(dev, build, lint\)) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 492.5 Td (|-- tsconfig.json                # TypeScript compiler configuration) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 481.5 Td (|-- vite.config.ts               # Vite bundler + React + Tailwind CSS v4 configuration) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 470.5 Td (|) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 459.5 Td (|-- public/) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 448.5 Td (|   |-- assets/aistudio/         # Uploaded screenshot reference asset) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 437.5 Td (|   |-- favicon.ico              # Public static favicon) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 426.5 Td (|   |-- tracker-starter.html     # INPUT 1: Standalone buggy starter HTML/CSS/JS prototype) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 415.5 Td (|   +-- tracker-verified.html    # OUTPUT 1: Standalone verified HTML/CSS/JS tracker \(<50ms,) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 404.5 Td (HLC+WAL\)) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 393.5 Td (|) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 382.5 Td (|-- scripts/) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 371.5 Td (|   +-- stress-test.mjs          # Standalone Node.js automated stress tests & 5,000-item) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 360.5 Td (benchmark) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 349.5 Td (|) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 338.5 Td (+-- src/) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 327.5 Td (    |-- main.tsx                 # React DOM mount entry point) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 316.5 Td (    |-- index.css                # Tailwind CSS v4 import and typography CSS variables) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 305.5 Td (    |-- App.tsx                  # Root 3-zone header & view switcher \(Tracker Lab | 5k) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 294.5 Td (Benchmark\)) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 283.5 Td (    |-- types/) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 272.5 Td (    |   +-- tracker.ts           # Shared TypeScript interfaces \(HybridClock, TrackerItem,) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 261.5 Td (Envelope\)) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 250.5 Td (    |-- engine/) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 239.5 Td (    |   +-- trackerEngine.ts     # Core HLC math, ID generator, 5k DOM benchmark, browser) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 228.5 Td (stress suite) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 217.5 Td (    +-- components/) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 206.5 Td (        |-- TrackerLab.tsx       # Live tracker sandbox, Burst Create 10, Dual-Tab Race) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 195.5 Td (Simulator) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 184.5 Td (        +-- BenchmarkLab.tsx     # 5,000-row DOM benchmark runner & 5-test automated stress) Tj ET
+BT /F3 8.0 Tf 0.100 0.140 0.220 rg 58.0 173.5 Td (UI) Tj ET
+BT /F2 13 Tf 0.060 0.090 0.160 rg 50.0 148.5 Td (2. File-by-File & Section-by-Section Code Explanations) Tj ET
+0.85 0.88 0.92 RG 0.6 w 50 142.5 m 562 142.5 l S
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 122.5 Td (2.1 public/tracker-starter.html \(Input 1 -- Buggy Prototype\)) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 106.5 Td (WHAT: A standalone, zero-dependency HTML/CSS/JS task and bug tracker containing basic add,) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 93.0 Td (filter, toggle, delete, 5,000-item seed, and localStorage persistence.) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 50 28 Td (StateGuard Tracker Lab - File Structure, Code Explanations & Demo Guide) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 514 28 Td (Page 1 of 6) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 6373 >>
+stream
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 738.0 Td (WHERE: Served statically at /tracker-starter.html and opened directly in Chrome, Safari Web) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 724.5 Td (Inspector, or Xcode to reproduce the silent bugs.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 707.0 Td (WHY: Intentionally isolates four realistic flaws so you can diagnose silent data corruption) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 693.5 Td (and render bottlenecks before applying fixes:) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 676.0 Td (- CSS & HTML Shell \(Lines 20-125\): Defines a clean form \(#addForm\), filter bar) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 663.0 Td (  \(#searchInput, #filterType, #filterStatus\), burst/seed buttons \(#burstBtn, #seedBtn,) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 650.0 Td (  #clearBtn\), and a standard <table> with <tbody id='listBody'>.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 634.0 Td (- loadItems\(\) & global items array \(Lines 130-139\): FLAW 1 -- Reads localStorage key) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 621.0 Td (  'tracker_items_v0' only once at startup. It never registers a window 'storage') Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 608.0 Td (  listener, so updates written by other tabs never enter memory.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 592.0 Td (- saveItems\(\) \(Lines 144-146\): FLAW 2 -- Calls localStorage.setItem\(STORAGE_KEY,) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 579.0 Td (  JSON.stringify\(items\)\) blindly without checking any version or revision. If Tab B) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 566.0 Td (  writes from stale memory after Tab A wrote, Tab B silently erases Tab A's update with) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 553.0 Td (  zero console errors.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 537.0 Td (- createItem\(\) \(Lines 150-159\): FLAW 3 -- Assigns id: Date.now\(\). Any two items created) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 524.0 Td (  inside the same millisecond \(e.g., Burst Create 10\) get identical numeric IDs.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 508.0 Td (- toggleStatus\(id\) & deleteEntry\(id\) \(Lines 169-182\): Because of duplicate Date.now\(\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 495.0 Td (  IDs, items.find\(\) toggles only the first collided row, and items.filter\(\) deletes) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 482.0 Td (  every row sharing that timestamp.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 466.0 Td (- seedItems\(5000\) & getFilteredItems\(\) \(Lines 185-217\): Seeds 5,000 records and scans) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 453.0 Td (  the full array with .toLowerCase\(\) on every keystroke.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 437.0 Td (- render\(\) \(Lines 230-258\): FLAW 4 -- Concatenates an HTML string for all matching rows) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 424.0 Td (  and sets tbody.innerHTML = html, destroying and recreating up to 5,000 DOM nodes on a) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 411.0 Td (  single toggle or filter change \(exceeds the 50ms budget\).) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 389.0 Td (2.2 public/tracker-verified.html \(Output 1 -- Verified Tracker\)) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 373.0 Td (WHAT: The verified, zero-dependency single-file HTML/CSS/JS task & bug tracker with) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 359.5 Td (collision-free IDs, causal cross-tab synchronization, and sub-50ms rendering at 5,000 items.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 342.0 Td (WHERE: Served at /tracker-verified.html and exported via 'Export Verified HTML'. Opened) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 328.5 Td (across multiple Chrome/Safari tabs for live verification.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 311.0 Td (WHY: Replaces unversioned snapshots and full DOM rebuilds with three deterministic) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 297.5 Td (engineering patterns:) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 280.0 Td (- Storage Keys & TAB_ID \(Lines 172-182\): Uses versioned snapshot key 'tracker_state_v1',) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 267.0 Td (  Write-Ahead Log key 'tracker_wal_v1', and legacy key 'tracker_items_v0', plus a per-) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 254.0 Td (  tab random TAB_ID for causal tie-breaking.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 238.0 Td (- nextClock\(\), observeClock\(\), compareClock\(\) \(Lines 191-223\): Implements a Hybrid) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 225.0 Td (  Logical Clock { ts, c, tab }. When multiple mutations happen in the same millisecond,) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 212.0 Td (  counter `c` increments monotonically. observeClock\(\) ensures peer tabs advance past) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 199.0 Td (  observed remote clocks. compareClock\(\) provides a strict total order across all tabs.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 183.0 Td (- generateUniqueId\(\) \(Lines 226-232\): Combines base-36 Date.now\(\), monotonic idSeq, and) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 170.0 Td (  crypto.randomUUID\(\) entropy so tight-loop bursts and concurrent tabs produce 0 ID) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 157.0 Td (  collisions.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 141.0 Td (- safeParse\(\) & migrateLegacyIfNeeded\(\) \(Lines 241-277\): Prevents crashes on malformed) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 128.0 Td (  JSON and upgrades legacy 'tracker_items_v0' arrays once without losing existing user) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 115.0 Td (  data.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 99.0 Td (- mergeItemRecord\(\) & reconcileFromStorage\(\) \(Lines 280-327\): Reads the base snapshot) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 86.0 Td (  plus pending WAL entries and keeps whichever version of each item has the newer Hybrid) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 73.0 Td (  Logical Clock, storing pre-lowercased _search strings.) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 50 28 Td (StateGuard Tracker Lab - File Structure, Code Explanations & Demo Guide) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 514 28 Td (Page 2 of 6) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 5539 >>
+stream
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 738.0 Td (- commitMutation\(\) & flushCheckpoint\(\) \(Lines 331-386\): Reconciles remote writes BEFORE) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 725.0 Td (  committing, appends only the ~180-byte mutated record to WAL \(< 0.2ms\), and batches) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 712.0 Td (  full checkpoint compaction every 25 writes / 60ms / pagehide.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 696.0 Td (- window 'storage' & 'pagehide' listeners \(Lines 389-396\): Automatically pulls peer tab) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 683.0 Td (  updates into open tabs in real time and flushes pending WAL entries before tab close.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 667.0 Td (- addEntry\(\), toggleStatus\(\), deleteEntry\(\) \(Lines 398-441\): toggleStatus\(\) updates the) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 654.0 Td (  single toggled DOM node in O\(1\) via rowPool.get\(id\). deleteEntry\(\) writes a soft-) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 641.0 Td (  delete tombstone \(deleted: true\) so concurrent tabs do not resurrect deleted rows.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 625.0 Td (- Keyed Virtualized DOM Pool -- renderVisibleWindow\(\) & applyFilterAndRender\(\) \(Lines) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 612.0 Td (  467-557\): Measures scrollTop and mounts only the visible ~10-22 rows \(44px row height) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 599.0 Td (  + 6 overscan rows\) using GPU translateY positioning and a single delegated click) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 586.0 Td (  handler on #viewport. Guarantees < 5ms filter+render at 5,000 items.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 564.0 Td (2.3 scripts/stress-test.mjs \(Terminal Automated Suite\)) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 548.0 Td (WHAT: Zero-dependency Node.js script executed with `node scripts/stress-test.mjs`.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 530.5 Td (WHERE: Lives in scripts/stress-test.mjs for Terminal benchmarking and automated edge-case) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 517.0 Td (regression verification.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 499.5 Td (WHY: Proves both the starter bug and the verified invariants deterministically outside the) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 486.0 Td (browser UI:) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 468.5 Td (- createMockStorage\(\): In-memory synchronous mock of localStorage.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 452.5 Td (- createBuggyTab\(\) & createVerifiedTab\(\): Models both engines side-by-side, including) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 439.5 Td (  observeClock\(\) so peer tabs never lag behind observed remote logical counters.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 423.5 Td (- Test 1: Reproduces Date.now\(\) ID collisions \(50 creates\) and two-tab silent overwrite) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 410.5 Td (  \(Tab B reverts Tab A's update back to 'open'\).) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 394.5 Td (- Test 2: Asserts 1,000 tight-loop synchronous creates yield 1,000 distinct IDs.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 378.5 Td (- Test 3: Asserts Tab A toggling Item 1 and Tab B toggling Item 2 concurrently merge) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 365.5 Td (  with zero lost updates.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 349.5 Td (- Test 4: Asserts 51 rapid toggles in the same millisecond converge deterministically to) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 336.5 Td (  'done'.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 320.5 Td (- Test 5: Asserts corrupted JSON in both state and WAL keys recovers cleanly without) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 307.5 Td (  crashing.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 291.5 Td (- Section 4 Benchmark: Compares Candidate A vs Candidate B on 5,000 items and asserts) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 278.5 Td (  Candidate B finishes under 50.00 ms.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 256.5 Td (2.4 src/types/tracker.ts \(Shared TypeScript Types\)) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 240.5 Td (WHAT: Defines EngineMode, ItemType, ItemPriority, ItemStatus, HybridClock, TrackerItem,) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 227.0 Td (VersionedEnvelope, BenchmarkResult, and StressTestResult.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 209.5 Td (WHERE: Imported by src/engine/trackerEngine.ts and React components.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 192.0 Td (WHY: Enforces strict compile-time contracts across status values, HLC clocks, soft-delete) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 178.5 Td (tombstones, and benchmark output.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 155.0 Td (2.5 src/engine/trackerEngine.ts \(Core Engine, DOM Benchmark & Stress Suite\)) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 139.0 Td (WHAT: Houses createHybridClock\(\), compareHybridClock\(\), generateSafeId\(\), seedDataset\(\),) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 125.5 Td (runRealDomBenchmark\(\), and runBrowserStressSuite\(\).) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 108.0 Td (WHERE: Imported by TrackerLab.tsx and BenchmarkLab.tsx.) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 50 28 Td (StateGuard Tracker Lab - File Structure, Code Explanations & Demo Guide) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 514 28 Td (Page 3 of 6) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 5679 >>
+stream
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 738.0 Td (WHY: Keeps algorithmic logic decoupled from React UI rendering and ensures) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 724.5 Td (runRealDomBenchmark\(\) forces real browser layout \(void el.offsetHeight\) when timing) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 711.0 Td (Candidate A vs Candidate B.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 687.5 Td (2.6 src/components/TrackerLab.tsx \(Interactive Tracker & Race Lab\)) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 671.5 Td (WHAT: Interactive React workspace containing the Engine Mode toggle \(Buggy Starter vs) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 658.0 Td (Verified HLC + WAL\), add form, filters, Burst Create 10, Seed 5,000, standalone HTML tab) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 644.5 Td (launchers/downloads, and runConcurrentTabRace\(\).) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 627.0 Td (WHERE: Primary view rendered by src/App.tsx.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 609.5 Td (WHY: Lets you demonstrate both the failing starter behavior and the fixed HLC merge visually) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 596.0 Td (on screen without editing code mid-demo.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 572.5 Td (2.7 src/components/BenchmarkLab.tsx \(5k Benchmark & Stress Test Runner\)) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 556.5 Td (WHAT: Renders an off-screen DOM measurement host \(sandboxRef\) and executes) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 543.0 Td (runRealDomBenchmark\(\) and runBrowserStressSuite\(\).) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 525.5 Td (WHERE: Rendered when clicking '5k Benchmark & Tests' in src/App.tsx.) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 508.0 Td (WHY: Displays live Cold Render, Filter+Render, Toggle+Persist timings, DOM node counts,) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 494.5 Td (PASS/FAIL against the 50.00ms budget, and all 5 edge-case test assertions.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 471.0 Td (2.8 src/App.tsx & Root Configuration Files) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 455.0 Td (WHAT: src/App.tsx provides the 3-zone header \(StateGuard Lab wordmark, Tracker & Race Lab /) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 441.5 Td (5k Benchmark & Tests tabs, Export Verified HTML button\) and mounts the active view. Root) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 428.0 Td (files \(index.html, metadata.json, package.json, vite.config.ts, tsconfig.json,) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 414.5 Td (src/index.css, src/main.tsx\) configure React 19, Vite, Tailwind CSS v4, TypeScript, and) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 401.0 Td (fonts.) Tj ET
+BT /F2 13 Tf 0.060 0.090 0.160 rg 50.0 375.5 Td (3. Step-by-Step On-Camera Demonstration Script) Tj ET
+0.85 0.88 0.92 RG 0.6 w 50 369.5 m 562 369.5 l S
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 355.5 Td (Follow this exact click-by-click sequence during your recording. It follows the Start ->) Tj ET
+BT /F1 9.5 Tf 0.150 0.200 0.280 rg 50.0 342.0 Td (During \(Steps 1-7\) -> Finish Epilogue structure.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 318.5 Td (Phase 1: START \(Under 2 Minutes\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 302.5 Td (- Action: Show your Goal briefly, minimize TaskRecorder, and explain in your own words:) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 289.5 Td (  you are diagnosing a silent localStorage race condition and Date.now\(\) ID collision in) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 276.5 Td (  a task/bug tracker, benchmarking two architectures at 5,000 items against a 50ms) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 263.5 Td (  ceiling, and committing the verified fix.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 241.5 Td (Phase 2: DURING -- Step 1 \(Google Chrome -- Reproduce the Silent Bug\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 225.5 Td (- 1. Go to the app in Google Chrome on the default 'Tracker & Race Lab' tab \(ensure) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 212.5 Td (  'Buggy Starter Engine' is selected\).) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 196.5 Td (- 2. Click 'Burst Create 10'. You ought to see '9 ID collisions' \(or collisions count >) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 183.5 Td (  0\) in red in the toolbar while the console shows zero errors. Click 'Toggle' on the) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 170.5 Td (  3rd burst item -- notice it toggles the FIRST row with the matching ID instead.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 154.5 Td (- 3. Click 'Simulate 2-Tab Race' in the right panel. You ought to see a red banner:) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 141.5 Td (  'Silent Corruption Detected | 1 Update Dropped', showing Tab B's stale memory silently) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 128.5 Td (  reverted Tab A's update back to 'open'.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 112.5 Td (- 4. Optional live-tab check: Click 'Open Starter Tab' twice to open /tracker-) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 99.5 Td (  starter.html in two tabs, open DevTools -> Application -> Local Storage -> inspect) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 86.5 Td (  'tracker_items_v0' \(an unversioned flat array\). Toggle Row 1 in Tab 1, toggle Row 2 in) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 73.5 Td (  Tab 2, refresh Tab 1 -- Tab 1's update is gone.) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 50 28 Td (StateGuard Tracker Lab - File Structure, Code Explanations & Demo Guide) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 514 28 Td (Page 4 of 6) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 5817 >>
+stream
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 738.0 Td (Phase 2: DURING -- Step 2 \(Xcode -- Inspect Buggy Starter Code\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 722.0 Td (- 1. Open public/tracker-starter.html in Xcode.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 706.0 Td (- 2. Scroll to lines 130-182 and point out: `let items = loadItems\(\)` \(loaded once, no) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 693.0 Td (  'storage' listener\), `saveItems\(\)` \(blind overwrite\), `id: Date.now\(\)` \(collision\),) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 680.0 Td (  and `toggleStatus`/`deleteEntry` hitting wrong rows.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 664.0 Td (- 3. Scroll to lines 230-258 and point out `tbody.innerHTML = html` rebuilding up to) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 651.0 Td (  5,000 DOM rows on every interaction.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 629.0 Td (Phase 2: DURING -- Step 3 \(Terminal & Chrome -- 5,000-Item Benchmark\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 613.0 Td (- 1. In Terminal, run: `node scripts/stress-test.mjs` and point out the Candidate A vs) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 600.0 Td (  Candidate B timing comparison at the bottom.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 584.0 Td (- 2. In Google Chrome, click '5k Benchmark & Tests' in the top bar, then click 'Run) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 571.0 Td (  5,000-Item Benchmark'.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 555.0 Td (- 3. You ought to see real browser DOM numbers: Candidate A renders all 5,000 live DOM) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 542.0 Td (  rows and fails/lags on full rebuild + 5k JSON stringify, while Candidate B keeps ~28) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 529.0 Td (  live DOM rows and passes well under the 50.00 ms limit \(typically 1-5 ms\).) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 507.0 Td (Phase 2: DURING -- Step 4 \(Xcode -- Inspect the Verified Fix & Stress Suite\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 491.0 Td (- 1. Open public/tracker-verified.html in Xcode.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 475.0 Td (- 2. Point to `generateUniqueId\(\)` \(monotonic `idSeq` + `crypto.randomUUID\(\)`\),) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 462.0 Td (  `nextClock\(\)` / `compareClock\(\)` \(Hybrid Logical Clock ordering\), `commitMutation\(\)` +) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 449.0 Td (  `flushCheckpoint\(\)` \(pre-write reconcile + Write-Ahead Log deltas\), and) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 436.0 Td (  `renderVisibleWindow\(\)` \(`rowPool` keyed virtualized DOM\).) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 420.0 Td (- 3. Open scripts/stress-test.mjs in Xcode to show the 5 automated edge-case assertions.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 398.0 Td (Phase 2: DURING -- Step 5 \(Google Chrome -- Verify Multi-Tab Sync & Speed\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 382.0 Td (- 1. Return to 'Tracker & Race Lab' and switch the mode toggle to 'Verified HLC + WAL) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 369.0 Td (  Engine'.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 353.0 Td (- 2. Click 'Burst Create 10' -> you ought to see '0 ID collisions' in green.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 337.0 Td (- 3. Click 'Simulate 2-Tab Race' -> you ought to see 'Verified Merge | 0 Lost Updates',) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 324.0 Td (  with both Tab A and Tab B toggles preserved and Revision incremented.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 308.0 Td (- 4. Click 'Seed 5,000', type in the filter box, and toggle a status -> filter time in) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 295.0 Td (  the toolbar stays well under 50 ms. \(Optionally click 'Open Verified Tab' twice to) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 282.0 Td (  test real two-tab live sync via the 'storage' event.\)) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 260.0 Td (Phase 2: DURING -- Step 6 \(Terminal & Chrome -- Execute Stress Tests\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 244.0 Td (- 1. In Chrome under '5k Benchmark & Tests', click 'Run Automated Stress Tests' -> all 5) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 231.0 Td (  tests show green PASS.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 215.0 Td (- 2. In Terminal, run `node scripts/stress-test.mjs` -> you ought to see `[PASS]` for) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 202.0 Td (  Tests 1 through 5 and 'All automated stress tests and 50ms budget assertions PASSED.') Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 189.0 Td (  with exit code 0.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 167.0 Td (Phase 2: DURING -- Step 7 \(Git -- Clean Commit History\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 151.0 Td (- 1. Commit diagnosis baseline: `git add public/tracker-starter.html && git commit -m) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 138.0 Td (  "diag: reproduce Date.now\(\) ID collision and localStorage race"`) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 122.0 Td (- 2. Commit benchmark & stress suite: `git add scripts/stress-test.mjs && git commit -m) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 109.0 Td (  "perf: add 5,000-item Candidate A vs B benchmark and stress suite"`) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 93.0 Td (- 3. Commit verified fix: `git add public/tracker-verified.html && git commit -m "fix:) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 80.0 Td (  add HLC versioned WAL sync, safe IDs, and keyed DOM pool \(<50ms\)"`) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 50 28 Td (StateGuard Tracker Lab - File Structure, Code Explanations & Demo Guide) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 514 28 Td (Page 5 of 6) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 1531 >>
+stream
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 738.0 Td (- 4. Verify with `git log --oneline -n 3`.) Tj ET
+BT /F2 11 Tf 0.120 0.250 0.480 rg 50.0 716.0 Td (Phase 3: FINISH \(Epilogue -- Aim 3 Minutes\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 700.0 Td (- Result: Silent ID collisions and cross-tab overwrites are eliminated, and 5,000-item) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 687.0 Td (  filtering/toggling runs in single-digit milliseconds \(under 50ms\).) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 671.0 Td (- Choices: Chose Hybrid Logical Clocks + Write-Ahead Log deltas over blind snapshots,) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 658.0 Td (  and Keyed Virtualized DOM \(Candidate B\) over full innerHTML rebuilds \(Candidate A\)) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 645.0 Td (  based on measured timings.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 629.0 Td (- Challenges: Silent state corruption produces zero red console errors, requiring) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 616.0 Td (  deterministic burst and multi-tab race reproductions.) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 600.0 Td (- Improvements: The HLC + WAL delta log can later sync directly to IndexedDB or a) Tj ET
+BT /F1 9.3 Tf 0.150 0.200 0.280 rg 58.0 587.0 Td (  WebSocket backend without changing UI reconciliation.) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 50 28 Td (StateGuard Tracker Lab - File Structure, Code Explanations & Demo Guide) Tj ET
+BT /F1 8 Tf 0.45 0.50 0.58 rg 514 28 Td (Page 6 of 6) Tj ET
+endstream
+endobj
+xref
+0 18
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000155 00000 n 
+0000000252 00000 n 
+0000000354 00000 n 
+0000000449 00000 n 
+0000000595 00000 n 
+0000006332 00000 n 
+0000006478 00000 n 
+0000012903 00000 n 
+0000013051 00000 n 
+0000018643 00000 n 
+0000018791 00000 n 
+0000024523 00000 n 
+0000024671 00000 n 
+0000030541 00000 n 
+0000030689 00000 n 
+trailer
+<< /Size 18 /Root 1 0 R >>
+startxref
+32273
+%%EOF
